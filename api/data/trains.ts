@@ -1,0 +1,323 @@
+export interface TrainSeat {
+  type: '商务座' | '一等座' | '二等座'
+  capacity: number
+  available: number
+  price: number
+}
+
+export interface Train {
+  trainNo: string
+  fromStation: string
+  toStation: string
+  departureTime: string
+  arrivalTime: string
+  duration: string
+  modelType: 'CR400AF' | 'CR400BF' | 'CRH380A' | 'CRH380B' | 'CRH2A'
+  seats: TrainSeat[]
+  operatorUnit: string
+}
+
+export const trains: Train[] = [
+  {
+    trainNo: 'G1',
+    fromStation: '北京南',
+    toStation: '上海虹桥',
+    departureTime: '07:00',
+    arrivalTime: '11:28',
+    duration: '4h28m',
+    modelType: 'CR400AF',
+    seats: [
+      { type: '商务座', capacity: 10, available: 3, price: 1748 },
+      { type: '一等座', capacity: 56, available: 23, price: 933 },
+      { type: '二等座', capacity: 859, available: 421, price: 553 },
+    ],
+    operatorUnit: '北京局集团',
+  },
+  {
+    trainNo: 'G2',
+    fromStation: '上海虹桥',
+    toStation: '北京南',
+    departureTime: '07:00',
+    arrivalTime: '11:32',
+    duration: '4h32m',
+    modelType: 'CR400BF',
+    seats: [
+      { type: '商务座', capacity: 10, available: 5, price: 1748 },
+      { type: '一等座', capacity: 56, available: 31, price: 933 },
+      { type: '二等座', capacity: 859, available: 389, price: 553 },
+    ],
+    operatorUnit: '上海局集团',
+  },
+  {
+    trainNo: 'G3',
+    fromStation: '北京南',
+    toStation: '杭州东',
+    departureTime: '07:15',
+    arrivalTime: '12:06',
+    duration: '4h51m',
+    modelType: 'CR400AF',
+    seats: [
+      { type: '商务座', capacity: 10, available: 2, price: 1912 },
+      { type: '一等座', capacity: 56, available: 18, price: 1020 },
+      { type: '二等座', capacity: 859, available: 298, price: 604 },
+    ],
+    operatorUnit: '北京局集团',
+  },
+  {
+    trainNo: 'G4',
+    fromStation: '广州南',
+    toStation: '北京西',
+    departureTime: '07:30',
+    arrivalTime: '16:53',
+    duration: '9h23m',
+    modelType: 'CR400AF',
+    seats: [
+      { type: '商务座', capacity: 10, available: 1, price: 2724 },
+      { type: '一等座', capacity: 56, available: 12, price: 1450 },
+      { type: '二等座', capacity: 859, available: 187, price: 862 },
+    ],
+    operatorUnit: '广州局集团',
+  },
+  {
+    trainNo: 'G5',
+    fromStation: '北京南',
+    toStation: '南京南',
+    departureTime: '08:00',
+    arrivalTime: '11:17',
+    duration: '3h17m',
+    modelType: 'CRH380A',
+    seats: [
+      { type: '商务座', capacity: 10, available: 4, price: 1403 },
+      { type: '一等座', capacity: 56, available: 27, price: 748 },
+      { type: '二等座', capacity: 859, available: 456, price: 443 },
+    ],
+    operatorUnit: '北京局集团',
+  },
+  {
+    trainNo: 'G6',
+    fromStation: '武汉',
+    toStation: '广州南',
+    departureTime: '08:10',
+    arrivalTime: '12:18',
+    duration: '4h08m',
+    modelType: 'CRH380B',
+    seats: [
+      { type: '商务座', capacity: 10, available: 6, price: 1458 },
+      { type: '一等座', capacity: 56, available: 34, price: 780 },
+      { type: '二等座', capacity: 859, available: 512, price: 463 },
+    ],
+    operatorUnit: '武汉局集团',
+  },
+  {
+    trainNo: 'G7',
+    fromStation: '上海虹桥',
+    toStation: '深圳北',
+    departureTime: '08:15',
+    arrivalTime: '16:36',
+    duration: '8h21m',
+    modelType: 'CR400BF',
+    seats: [
+      { type: '商务座', capacity: 10, available: 0, price: 2327 },
+      { type: '一等座', capacity: 56, available: 8, price: 1238 },
+      { type: '二等座', capacity: 859, available: 102, price: 737 },
+    ],
+    operatorUnit: '上海局集团',
+  },
+  {
+    trainNo: 'G8',
+    fromStation: '成都东',
+    toStation: '重庆北',
+    departureTime: '08:30',
+    arrivalTime: '10:10',
+    duration: '1h40m',
+    modelType: 'CRH2A',
+    seats: [
+      { type: '商务座', capacity: 10, available: 8, price: 462 },
+      { type: '一等座', capacity: 56, available: 41, price: 246 },
+      { type: '二等座', capacity: 859, available: 678, price: 154 },
+    ],
+    operatorUnit: '成都局集团',
+  },
+  {
+    trainNo: 'G9',
+    fromStation: '西安北',
+    toStation: '郑州东',
+    departureTime: '08:45',
+    arrivalTime: '10:35',
+    duration: '1h50m',
+    modelType: 'CRH380A',
+    seats: [
+      { type: '商务座', capacity: 10, available: 7, price: 495 },
+      { type: '一等座', capacity: 56, available: 38, price: 264 },
+      { type: '二等座', capacity: 859, available: 589, price: 165 },
+    ],
+    operatorUnit: '西安局集团',
+  },
+  {
+    trainNo: 'G10',
+    fromStation: '长沙南',
+    toStation: '广州南',
+    departureTime: '09:00',
+    arrivalTime: '11:35',
+    duration: '2h35m',
+    modelType: 'CR400AF',
+    seats: [
+      { type: '商务座', capacity: 10, available: 5, price: 898 },
+      { type: '一等座', capacity: 56, available: 29, price: 479 },
+      { type: '二等座', capacity: 859, available: 423, price: 299 },
+    ],
+    operatorUnit: '广州局集团',
+  },
+  {
+    trainNo: 'G11',
+    fromStation: '北京南',
+    toStation: '济南西',
+    departureTime: '09:15',
+    arrivalTime: '11:02',
+    duration: '1h47m',
+    modelType: 'CR400BF',
+    seats: [
+      { type: '商务座', capacity: 10, available: 6, price: 519 },
+      { type: '一等座', capacity: 56, available: 33, price: 277 },
+      { type: '二等座', capacity: 859, available: 612, price: 173 },
+    ],
+    operatorUnit: '北京局集团',
+  },
+  {
+    trainNo: 'G12',
+    fromStation: '沈阳北',
+    toStation: '北京南',
+    departureTime: '09:30',
+    arrivalTime: '13:15',
+    duration: '3h45m',
+    modelType: 'CR400AF',
+    seats: [
+      { type: '商务座', capacity: 10, available: 3, price: 1144 },
+      { type: '一等座', capacity: 56, available: 22, price: 609 },
+      { type: '二等座', capacity: 859, available: 367, price: 379 },
+    ],
+    operatorUnit: '沈阳局集团',
+  },
+  {
+    trainNo: 'G13',
+    fromStation: '合肥南',
+    toStation: '福州',
+    departureTime: '09:45',
+    arrivalTime: '13:30',
+    duration: '3h45m',
+    modelType: 'CRH380A',
+    seats: [
+      { type: '商务座', capacity: 10, available: 7, price: 721 },
+      { type: '一等座', capacity: 56, available: 41, price: 384 },
+      { type: '二等座', capacity: 859, available: 578, price: 240 },
+    ],
+    operatorUnit: '上海局集团',
+  },
+  {
+    trainNo: 'G14',
+    fromStation: '南昌西',
+    toStation: '杭州东',
+    departureTime: '10:00',
+    arrivalTime: '13:08',
+    duration: '3h08m',
+    modelType: 'CRH380B',
+    seats: [
+      { type: '商务座', capacity: 10, available: 4, price: 798 },
+      { type: '一等座', capacity: 56, available: 28, price: 425 },
+      { type: '二等座', capacity: 859, available: 489, price: 266 },
+    ],
+    operatorUnit: '南昌局集团',
+  },
+  {
+    trainNo: 'G15',
+    fromStation: '石家庄',
+    toStation: '太原南',
+    departureTime: '10:15',
+    arrivalTime: '12:30',
+    duration: '2h15m',
+    modelType: 'CRH2A',
+    seats: [
+      { type: '商务座', capacity: 10, available: 9, price: 352 },
+      { type: '一等座', capacity: 56, available: 48, price: 188 },
+      { type: '二等座', capacity: 859, available: 712, price: 117 },
+    ],
+    operatorUnit: '北京局集团',
+  },
+  {
+    trainNo: 'G16',
+    fromStation: '青岛',
+    toStation: '上海虹桥',
+    departureTime: '10:30',
+    arrivalTime: '16:02',
+    duration: '5h32m',
+    modelType: 'CR400BF',
+    seats: [
+      { type: '商务座', capacity: 10, available: 2, price: 1683 },
+      { type: '一等座', capacity: 56, available: 15, price: 898 },
+      { type: '二等座', capacity: 859, available: 234, price: 532 },
+    ],
+    operatorUnit: '济南局集团',
+  },
+  {
+    trainNo: 'G17',
+    fromStation: '昆明南',
+    toStation: '贵阳北',
+    departureTime: '10:45',
+    arrivalTime: '13:00',
+    duration: '2h15m',
+    modelType: 'CR400AF',
+    seats: [
+      { type: '商务座', capacity: 10, available: 8, price: 612 },
+      { type: '一等座', capacity: 56, available: 42, price: 326 },
+      { type: '二等座', capacity: 859, available: 689, price: 204 },
+    ],
+    operatorUnit: '昆明局集团',
+  },
+  {
+    trainNo: 'G18',
+    fromStation: '哈尔滨西',
+    toStation: '长春',
+    departureTime: '11:00',
+    arrivalTime: '12:05',
+    duration: '1h05m',
+    modelType: 'CRH380B',
+    seats: [
+      { type: '商务座', capacity: 10, available: 9, price: 270 },
+      { type: '一等座', capacity: 56, available: 46, price: 144 },
+      { type: '二等座', capacity: 859, available: 745, price: 90 },
+    ],
+    operatorUnit: '哈尔滨局集团',
+  },
+  {
+    trainNo: 'G19',
+    fromStation: '南宁东',
+    toStation: '广州南',
+    departureTime: '11:15',
+    arrivalTime: '14:05',
+    duration: '2h50m',
+    modelType: 'CRH2A',
+    seats: [
+      { type: '商务座', capacity: 10, available: 5, price: 689 },
+      { type: '一等座', capacity: 56, available: 31, price: 367 },
+      { type: '二等座', capacity: 859, available: 512, price: 229 },
+    ],
+    operatorUnit: '南宁局集团',
+  },
+  {
+    trainNo: 'G20',
+    fromStation: '兰州西',
+    toStation: '西安北',
+    departureTime: '11:30',
+    arrivalTime: '14:12',
+    duration: '2h42m',
+    modelType: 'CR400AF',
+    seats: [
+      { type: '商务座', capacity: 10, available: 6, price: 408 },
+      { type: '一等座', capacity: 56, available: 35, price: 218 },
+      { type: '二等座', capacity: 859, available: 623, price: 136 },
+    ],
+    operatorUnit: '兰州局集团',
+  },
+]
+
+export default trains

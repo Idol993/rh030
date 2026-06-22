@@ -81,7 +81,7 @@ export default function Login() {
       return;
     }
 
-    const success = await login({ username, password });
+    const success = await login({ username, password, role });
     if (success) {
       navigate(from, { replace: true });
     }
@@ -367,7 +367,7 @@ export default function Login() {
 
               <div className="mt-8 pt-6 border-t border-dark-700/50">
                 <p className="text-dark-400 text-xs text-center">
-                  测试账号：admin / admin123 &nbsp;|&nbsp; operator / operator123
+                  管理员: admin/admin123 &nbsp;|&nbsp; 调度员: dispatcher/disp123 &nbsp;|&nbsp; 乘务员: crew/crew123 &nbsp;|&nbsp; 旅客: passenger/pass123
                 </p>
               </div>
             </div>

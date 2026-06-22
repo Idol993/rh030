@@ -5,7 +5,7 @@ export interface User {
   realName: string;
   email: string;
   phone: string;
-  role: 'admin' | 'operator' | 'viewer';
+  role: 'admin' | 'dispatcher' | 'crew' | 'passenger';
   avatar?: string;
   department: string;
   createdAt: string;
@@ -15,6 +15,7 @@ export interface User {
 export interface LoginRequest {
   username: string;
   password: string;
+  role?: 'admin' | 'dispatcher' | 'crew' | 'passenger';
   captcha?: string;
 }
 

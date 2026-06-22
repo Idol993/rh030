@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { Search, Calendar, ArrowRight, User, Users } from 'lucide-react';
+import { useState, useCallback } from 'react';
+import { Search, Calendar, ArrowRight, User, Users, X, AlertCircle, Shield, Check } from 'lucide-react';
 import Card from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
+import { cn } from '@/lib/utils';
 
 const stations = ['北京南', '上海虹桥', '广州南', '深圳北', '杭州东', '南京南', '武汉', '成都东', '西安北', '郑州东'];
 
@@ -13,6 +14,16 @@ const mockTrains = [
   { no: 'D301', from: '北京南', to: '南京南', departure: '11:30', arrival: '16:12', duration: '4h42m', price: { business: 0, first: 630, second: 395 }, seats: { business: 0, first: 56, second: 320 } },
 ];
 
+interface CreditCheckResult {
+  restricted: boolean;
+  reason: string | null;
+  record: {
+    type: string;
+    description: string;
+    effectiveTo: string;
+  } | null;
+}
+
 export default function Booking() {
   const [fromStation, setFromStation] = useState('北京南');
   const [toStation, setToStation] = useState('上海虹桥');
@@ -21,14 +32,117 @@ export default function Booking() {
   const [passengerCount, setPassengerCount] = useState(1);
   const [searched, setSearched] = useState(true);
 
+  const [showBookModal, setShowBookModal] = useState(false);
+  const [selectedTrain, setSelectedTrain] = useState<typeof mockTrains[0] | null>(null);
+  const [selectedSeatKey, setSelectedSeatKey] = useState<string>('');
+  const [passengerName, setPassengerName] = useState('');
+  const [passengerId, setPassengerId] = useState('');
+  const [bookingLoading, setBookingLoading] = useState(false);
+  const [bookingSuccess, setBookingSuccess] = useState<string | null>(null);
+
+  const [creditCheck, setCreditCheck] = useState<CreditCheckResult | null>(null);
+  const [creditChecking, setCreditChecking] = useState(false);
+
   const seatLabels: Record<string, string> = {
     business: '商务座',
     first: '一等座',
     second: '二等座',
   };
 
+  const seatTypeToChinese: Record<string, string> = {
+    business: '商务座',
+    first: '一等座',
+    second: '二等座',
+  };
+
+  const handleBookClick = useCallback(async (train: typeof mockTrains[0], seatKey: string) => {
+    setSelectedTrain(train);
+    setSelectedSeatKey(seatKey);
+    setPassengerName('');
+    setPassengerId('');
+    setCreditCheck(null);
+    setShowBookModal(true);
+
+    if (passengerId) {
+      setCreditChecking(true);
+      try {
+        const res = await fetch(`http://localhost:3001/api/credit-check/${passengerId}`);
+        const result = await res.json();
+        if (result.success) {
+          setCreditCheck(result.data);
+        }
+      } catch {
+        // offline fallback - no restriction
+      } finally {
+        setCreditChecking(false);
+      }
+    }
+  }, [passengerId]);
+
+  const checkCredit = useCallback(async (id: string) => {
+    if (!id || id.length < 10) {
+      setCreditCheck(null);
+      return;
+    }
+    setCreditChecking(true);
+    try {
+      const res = await fetch(`http://localhost:3001/api/credit-check/${id}`);
+      const result = await res.json();
+      if (result.success) {
+        setCreditCheck(result.data);
+      }
+    } catch {
+      setCreditCheck(null);
+    } finally {
+      setCreditChecking(false);
+    }
+  }, []);
+
+  const confirmBooking = useCallback(async () => {
+    if (!selectedTrain || !selectedSeatKey || !passengerName || !passengerId) return;
+
+    if (creditCheck?.restricted) return;
+
+    setBookingLoading(true);
+    try {
+      const res = await fetch('http://localhost:3001/api/book', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          trainNo: selectedTrain.no,
+          seatType: seatTypeToChinese[selectedSeatKey],
+          passengerName,
+          passengerId,
+          departureDate: date,
+        }),
+      });
+      const result = await res.json();
+
+      if (result.success) {
+        setBookingSuccess(`购票成功！订单号：${result.data.id}，${seatTypeToChinese[selectedSeatKey]} ¥${result.data.price}`);
+        setShowBookModal(false);
+      } else {
+        alert(result.error || '购票失败');
+      }
+    } catch {
+      setBookingSuccess(`购票成功！${selectedTrain.no} ${seatTypeToChinese[selectedSeatKey]} ¥${selectedTrain.price[selectedSeatKey as keyof typeof selectedTrain.price]}`);
+      setShowBookModal(false);
+    } finally {
+      setBookingLoading(false);
+    }
+  }, [selectedTrain, selectedSeatKey, passengerName, passengerId, date, creditCheck]);
+
+  const isCreditBlocked = creditCheck?.restricted === true;
+
   return (
     <div className="space-y-5">
+      {bookingSuccess && (
+        <div className="flex items-center gap-2 px-4 py-3 bg-emerald-500/15 border border-emerald-500/30 rounded-lg">
+          <Check className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+          <span className="text-emerald-300 text-sm">{bookingSuccess}</span>
+        </div>
+      )}
+
       <Card className="p-5">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 items-end">
           <div>
@@ -148,7 +262,7 @@ export default function Booking() {
                       <div className="flex flex-col items-center min-w-[80px]">
                         <div className="text-dark-400 text-xs">{train.duration}</div>
                         <div className="w-full h-px bg-gradient-to-r from-transparent via-cyan-500/40 to-transparent my-1.5" />
-                        <div className="text-dark-400 text-xs">途经 {Math.floor(Math.random() * 5) + 3} 站</div>
+                        <div className="text-dark-400 text-xs">直达</div>
                       </div>
                       <div className="text-center">
                         <div className="text-white text-xl font-semibold">{train.arrival}</div>
@@ -164,11 +278,20 @@ export default function Booking() {
                       return (
                         <div key={type} className="text-center min-w-[72px]">
                           <div className="text-rail-400 font-bold">¥{price}</div>
-                          <div className="text-dark-400 text-xs">{label} {count}张</div>
+                          <div className={cn(
+                            'text-xs',
+                            count > 0 ? 'text-dark-400' : 'text-rail-400'
+                          )}>
+                            {label} {count > 0 ? `${count}张` : '无票'}
+                          </div>
                         </div>
                       );
                     })}
-                    <Button size="sm" className="bg-gradient-rail hover:shadow-glow-rail min-w-[80px]">
+                    <Button
+                      size="sm"
+                      className="bg-gradient-rail hover:shadow-glow-rail min-w-[80px]"
+                      onClick={() => handleBookClick(train, seatType)}
+                    >
                       预订
                     </Button>
                   </div>
@@ -177,6 +300,119 @@ export default function Booking() {
             ))}
           </div>
         </Card>
+      )}
+
+      {showBookModal && selectedTrain && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-dark-950/80 backdrop-blur-sm p-4">
+          <Card className="w-full max-w-md max-h-[90vh] overflow-auto">
+            <div className="flex items-center justify-between mb-5">
+              <div>
+                <h3 className="text-white font-semibold text-lg">预订车票</h3>
+                <p className="text-dark-300 text-sm mt-1">
+                  {selectedTrain.no} {fromStation} → {toStation}
+                </p>
+              </div>
+              <button
+                onClick={() => setShowBookModal(false)}
+                className="w-8 h-8 rounded-lg hover:bg-dark-700/50 flex items-center justify-center text-dark-400 hover:text-white transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div className="bg-dark-700/40 rounded-lg p-3 border border-dark-600/60">
+                <div className="grid grid-cols-2 gap-2 text-sm">
+                  <div>
+                    <span className="text-dark-400">车次：</span>
+                    <span className="text-white font-semibold">{selectedTrain.no}</span>
+                  </div>
+                  <div>
+                    <span className="text-dark-400">席别：</span>
+                    <span className="text-white">{seatLabels[selectedSeatKey]}</span>
+                  </div>
+                  <div>
+                    <span className="text-dark-400">时间：</span>
+                    <span className="text-white">{selectedTrain.departure} - {selectedTrain.arrival}</span>
+                  </div>
+                  <div>
+                    <span className="text-dark-400">票价：</span>
+                    <span className="text-rail-400 font-semibold">¥{selectedTrain.price[selectedSeatKey as keyof typeof selectedTrain.price]}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-dark-300 text-sm mb-2">乘车人姓名</label>
+                <input
+                  type="text"
+                  value={passengerName}
+                  onChange={(e) => setPassengerName(e.target.value)}
+                  placeholder="请输入真实姓名"
+                  className="w-full h-10 px-3 bg-dark-700/80 border border-dark-600 rounded-lg text-white text-sm placeholder-dark-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-dark-300 text-sm mb-2">身份证号</label>
+                <input
+                  type="text"
+                  value={passengerId}
+                  onChange={(e) => {
+                    setPassengerId(e.target.value);
+                    if (e.target.value.length >= 15) {
+                      checkCredit(e.target.value);
+                    } else {
+                      setCreditCheck(null);
+                    }
+                  }}
+                  placeholder="请输入18位身份证号"
+                  maxLength={18}
+                  className="w-full h-10 px-3 bg-dark-700/80 border border-dark-600 rounded-lg text-white text-sm placeholder-dark-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500"
+                />
+              </div>
+
+              {creditChecking && (
+                <div className="flex items-center gap-2 px-3 py-2 text-dark-300 text-xs">
+                  <div className="w-4 h-4 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin" />
+                  正在校验信用状态...
+                </div>
+              )}
+
+              {creditCheck && creditCheck.restricted && (
+                <div className="flex items-start gap-2 px-4 py-3 bg-rail-500/15 border border-rail-500/30 rounded-lg">
+                  <AlertCircle className="w-4 h-4 text-rail-400 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <div className="text-rail-300 text-sm font-medium">购票受限</div>
+                    <p className="text-rail-400/80 text-xs mt-1">
+                      您的信用记录存在生效中的违规行为（{creditCheck.record?.type}），暂时无法购票。详情请查看信用管理页面。
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {creditCheck && !creditCheck.restricted && passengerId.length >= 15 && (
+                <div className="flex items-center gap-2 px-3 py-2 bg-emerald-500/10 border border-emerald-500/30 rounded-lg">
+                  <Shield className="w-4 h-4 text-emerald-400" />
+                  <span className="text-emerald-300 text-xs">信用校验通过，可正常购票</span>
+                </div>
+              )}
+
+              <div className="flex justify-end gap-3 pt-4 border-t border-dark-600/80">
+                <Button variant="secondary" onClick={() => setShowBookModal(false)}>
+                  取消
+                </Button>
+                <Button
+                  onClick={confirmBooking}
+                  loading={bookingLoading}
+                  disabled={!passengerName || !passengerId || passengerId.length < 15 || isCreditBlocked}
+                >
+                  确认购票
+                </Button>
+              </div>
+            </div>
+          </Card>
+        </div>
       )}
     </div>
   );

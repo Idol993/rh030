@@ -53,7 +53,7 @@ const menuItems: MenuItem[] = [
     path: '/service',
     label: '服务管理',
     icon: HeartHandshake,
-    roles: ['crew', 'dispatcher', 'admin'],
+    roles: ['passenger', 'crew', 'dispatcher', 'admin'],
   },
   {
     path: '/analytics',

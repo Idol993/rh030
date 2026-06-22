@@ -50,7 +50,7 @@ function MainAuthLayout() {
     return null;
   }
 
-  const role = (user?.role === 'admin' ? 'admin' : user?.role === 'operator' ? 'dispatcher' : 'passenger') as UserRole;
+  const role = (user?.role || 'passenger') as UserRole;
 
   return (
     <MainLayout

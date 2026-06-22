@@ -21,8 +21,9 @@ export default function Dashboard() {
 
   const roleMap: Record<string, string> = {
     admin: '系统管理员',
-    operator: '调度员',
-    viewer: '观察员',
+    dispatcher: '调度员',
+    crew: '乘务员',
+    passenger: '旅客',
   };
 
   return (

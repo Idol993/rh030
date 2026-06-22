@@ -46,12 +46,11 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         set({ isLoading: true, error: null });
 
         try {
-          // 模拟 API 登录请求
           await new Promise((resolve) => setTimeout(resolve, 800));
 
-          // 模拟验证账号密码
-          if (credentials.username === 'admin' && credentials.password === 'admin123') {
-            const mockResponse: LoginResponse = {
+          const mockAccounts: Record<string, { password: string; user: User }> = {
+            admin: {
+              password: 'admin123',
               user: {
                 id: '1',
                 username: 'admin',
@@ -63,58 +62,85 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                 createdAt: '2024-01-01T00:00:00Z',
                 lastLoginAt: new Date().toISOString(),
               },
-              token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.mock-token.' + Date.now(),
-              expiresIn: 7200,
-            };
-
-            set({
-              user: mockResponse.user,
-              token: mockResponse.token,
-              isAuthenticated: true,
-              isLoading: false,
-              error: null,
-            });
-
-            return true;
-          }
-
-          // 模拟普通用户登录
-          if (credentials.username === 'operator' && credentials.password === 'operator123') {
-            const mockResponse: LoginResponse = {
+            },
+            dispatcher: {
+              password: 'disp123',
               user: {
                 id: '2',
-                username: 'operator',
-                realName: '调度员张三',
-                email: 'operator@railway.com',
+                username: 'dispatcher',
+                realName: '调度员李明',
+                email: 'dispatcher@railway.com',
                 phone: '13900139000',
-                role: 'operator',
+                role: 'dispatcher',
                 department: '调度指挥中心',
                 createdAt: '2024-01-15T00:00:00Z',
                 lastLoginAt: new Date().toISOString(),
               },
-              token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.operator-token.' + Date.now(),
-              expiresIn: 7200,
-            };
+            },
+            crew: {
+              password: 'crew123',
+              user: {
+                id: '3',
+                username: 'crew',
+                realName: '乘务员王芳',
+                email: 'crew@railway.com',
+                phone: '13700137000',
+                role: 'crew',
+                department: '客运段',
+                createdAt: '2024-02-01T00:00:00Z',
+                lastLoginAt: new Date().toISOString(),
+              },
+            },
+            passenger: {
+              password: 'pass123',
+              user: {
+                id: '4',
+                username: 'passenger',
+                realName: '旅客张伟',
+                email: 'passenger@railway.com',
+                phone: '13600136000',
+                role: 'passenger',
+                department: '',
+                createdAt: '2024-03-01T00:00:00Z',
+                lastLoginAt: new Date().toISOString(),
+              },
+            },
+          };
 
+          const account = mockAccounts[credentials.username];
+          if (!account || account.password !== credentials.password) {
             set({
-              user: mockResponse.user,
-              token: mockResponse.token,
-              isAuthenticated: true,
               isLoading: false,
-              error: null,
+              error: '用户名或密码错误',
+              isAuthenticated: false,
             });
-
-            return true;
+            return false;
           }
 
-          // 登录失败
+          if (credentials.role && account.user.role !== credentials.role) {
+            set({
+              isLoading: false,
+              error: '角色不匹配，请选择正确的角色',
+              isAuthenticated: false,
+            });
+            return false;
+          }
+
+          const mockResponse: LoginResponse = {
+            user: account.user,
+            token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.mock-token.' + Date.now(),
+            expiresIn: 7200,
+          };
+
           set({
+            user: mockResponse.user,
+            token: mockResponse.token,
+            isAuthenticated: true,
             isLoading: false,
-            error: '用户名或密码错误',
-            isAuthenticated: false,
+            error: null,
           });
 
-          return false;
+          return true;
         } catch (error) {
           set({
             isLoading: false,

@@ -46,83 +46,51 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         set({ isLoading: true, error: null });
 
         try {
-          await new Promise((resolve) => setTimeout(resolve, 800));
+          await new Promise((resolve) => setTimeout(resolve, 500));
 
           const mockAccounts: Record<string, { password: string; user: User }> = {
             admin: {
               password: 'admin123',
               user: {
-                id: '1',
-                username: 'admin',
-                realName: '系统管理员',
-                email: 'admin@railway.com',
-                phone: '13800138000',
-                role: 'admin',
-                department: '信息技术部',
-                createdAt: '2024-01-01T00:00:00Z',
-                lastLoginAt: new Date().toISOString(),
+                id: '1', username: 'admin', realName: '系统管理员', email: 'admin@railway.com',
+                phone: '13800138000', role: 'admin', department: '信息技术部',
+                createdAt: '2024-01-01T00:00:00Z', lastLoginAt: new Date().toISOString(),
               },
             },
             dispatcher: {
               password: 'disp123',
               user: {
-                id: '2',
-                username: 'dispatcher',
-                realName: '调度员李明',
-                email: 'dispatcher@railway.com',
-                phone: '13900139000',
-                role: 'dispatcher',
-                department: '调度指挥中心',
-                createdAt: '2024-01-15T00:00:00Z',
-                lastLoginAt: new Date().toISOString(),
+                id: '2', username: 'dispatcher', realName: '调度员李明', email: 'dispatcher@railway.com',
+                phone: '13900139000', role: 'dispatcher', department: '调度指挥中心',
+                createdAt: '2024-01-15T00:00:00Z', lastLoginAt: new Date().toISOString(),
               },
             },
             crew: {
               password: 'crew123',
               user: {
-                id: '3',
-                username: 'crew',
-                realName: '乘务员王芳',
-                email: 'crew@railway.com',
-                phone: '13700137000',
-                role: 'crew',
-                department: '客运段',
-                createdAt: '2024-02-01T00:00:00Z',
-                lastLoginAt: new Date().toISOString(),
+                id: '3', username: 'crew', realName: '乘务员王芳', email: 'crew@railway.com',
+                phone: '13700137000', role: 'crew', department: '客运段',
+                createdAt: '2024-02-01T00:00:00Z', lastLoginAt: new Date().toISOString(),
               },
             },
             passenger: {
               password: 'pass123',
               user: {
-                id: '4',
-                username: 'passenger',
-                realName: '旅客张伟',
-                email: 'passenger@railway.com',
-                phone: '13600136000',
-                role: 'passenger',
-                department: '',
-                createdAt: '2024-03-01T00:00:00Z',
-                lastLoginAt: new Date().toISOString(),
+                id: '4', username: 'passenger', realName: '旅客张伟', email: 'passenger@railway.com',
+                phone: '13600136000', role: 'passenger', department: '',
+                createdAt: '2024-03-01T00:00:00Z', lastLoginAt: new Date().toISOString(),
               },
             },
           };
 
           const account = mockAccounts[credentials.username];
           if (!account || account.password !== credentials.password) {
-            set({
-              isLoading: false,
-              error: '用户名或密码错误',
-              isAuthenticated: false,
-            });
+            set({ isLoading: false, error: '用户名或密码错误', isAuthenticated: false });
             return false;
           }
 
           if (credentials.role && account.user.role !== credentials.role) {
-            set({
-              isLoading: false,
-              error: '角色不匹配，请选择正确的角色',
-              isAuthenticated: false,
-            });
+            set({ isLoading: false, error: '角色不匹配，请选择正确的角色', isAuthenticated: false });
             return false;
           }
 
@@ -147,7 +115,6 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             error: error instanceof Error ? error.message : '登录失败，请稍后重试',
             isAuthenticated: false,
           });
-
           return false;
         }
       },

@@ -35,7 +35,7 @@ const menuItems: MenuItem[] = [
     path: '/tickets',
     label: '票务管理',
     icon: Ticket,
-    roles: ['passenger', 'crew', 'dispatcher', 'admin'],
+    roles: ['passenger', 'admin'],
   },
   {
     path: '/dispatch',
@@ -47,13 +47,13 @@ const menuItems: MenuItem[] = [
     path: '/gate',
     label: '进出站核验',
     icon: QrCode,
-    roles: ['crew', 'dispatcher', 'admin'],
+    roles: ['crew', 'admin'],
   },
   {
     path: '/service',
     label: '服务管理',
     icon: HeartHandshake,
-    roles: ['passenger', 'crew', 'dispatcher', 'admin'],
+    roles: ['passenger', 'crew', 'admin'],
   },
   {
     path: '/analytics',
@@ -65,7 +65,7 @@ const menuItems: MenuItem[] = [
     path: '/credit',
     label: '信用管理',
     icon: ShieldCheck,
-    roles: ['passenger', 'dispatcher', 'admin'],
+    roles: ['passenger', 'admin'],
   },
   {
     path: '/system',

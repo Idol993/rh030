@@ -65,7 +65,7 @@ router.post('/register', async (req: Request, res: Response): Promise<void> => {
 })
 
 router.post('/login', async (req: Request, res: Response): Promise<void> => {
-  const { username, password } = req.body
+  const { username, password, role } = req.body
 
   if (!username || !password) {
     res.status(400).json({
@@ -83,6 +83,14 @@ router.post('/login', async (req: Request, res: Response): Promise<void> => {
     res.status(401).json({
       success: false,
       error: '用户名或密码错误',
+    })
+    return
+  }
+
+  if (role && user.role !== role) {
+    res.status(403).json({
+      success: false,
+      error: '角色不匹配，请选择正确的角色',
     })
     return
   }

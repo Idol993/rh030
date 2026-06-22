@@ -66,7 +66,7 @@ export default function Booking() {
     if (passengerId) {
       setCreditChecking(true);
       try {
-        const res = await fetch(`http://localhost:3001/api/credit-check/${passengerId}`);
+        const res = await fetch(`http://localhost:3001/api/credit/blacklist/check/${passengerId}`);
         const result = await res.json();
         if (result.success) {
           setCreditCheck(result.data);
@@ -86,7 +86,7 @@ export default function Booking() {
     }
     setCreditChecking(true);
     try {
-      const res = await fetch(`http://localhost:3001/api/credit-check/${id}`);
+      const res = await fetch(`http://localhost:3001/api/credit/blacklist/check/${id}`);
       const result = await res.json();
       if (result.success) {
         setCreditCheck(result.data);

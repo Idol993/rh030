@@ -1,6 +1,7 @@
 import { Router, type Request, type Response } from 'express'
 import { trains, type Train, type TrainSeat } from '../data/trains.js'
 import { stations } from '../data/stations.js'
+import { blacklist, checkCreditRestriction } from '../data/blacklist.js'
 
 const router = Router()
 
@@ -21,23 +22,6 @@ interface Ticket {
   originalTicketId?: string
   createdAt: string
 }
-
-interface CreditBlacklist {
-  id: string
-  passengerId: string
-  passengerName: string
-  type: '逃票' | '冒用' | '霸座' | '恶意退票'
-  description: string
-  status: 'effective' | 'appealed' | 'expired' | 'reversed'
-  effectiveFrom: string
-  effectiveTo: string
-  createdAt: string
-}
-
-const creditBlacklist: CreditBlacklist[] = [
-  { id: 'BL001', passengerId: '510101199808088888', passengerName: '周九', type: '冒用', description: '冒用他人证件乘车', status: 'effective', effectiveFrom: '2026-06-19', effectiveTo: '2026-09-19', createdAt: '2026-06-19T08:50:00Z' },
-  { id: 'BL002', passengerId: '110101199001011234', passengerName: '张伟', type: '恶意退票', description: '当月累计退票8次', status: 'appealed', effectiveFrom: '2026-06-20', effectiveTo: '2026-07-20', createdAt: '2026-06-20T10:00:00Z' },
-]
 
 let myTickets: Ticket[] = [
   {
@@ -86,30 +70,14 @@ function generateTicketId(): string {
   return 'TK' + Date.now().toString() + Math.floor(Math.random() * 1000).toString().padStart(3, '0')
 }
 
-function getRefundRate(departureDate: string): { rate: number; label: string } {
+function getRefundRate(departureDate: string, departureTime: string): { rate: number; label: string } {
   const now = new Date()
-  const departure = new Date(departureDate)
+  const departure = new Date(`${departureDate}T${departureTime}:00`)
   const diffHours = (departure.getTime() - now.getTime()) / (1000 * 60 * 60)
   if (diffHours >= 360) return { rate: 0, label: '免费退票' }
   if (diffHours >= 48) return { rate: 0.05, label: '5% 手续费' }
   if (diffHours >= 24) return { rate: 0.10, label: '10% 手续费' }
   return { rate: 0.20, label: '20% 手续费' }
-}
-
-function checkCreditRestriction(passengerId: string): CreditBlacklist | null {
-  const now = new Date()
-  for (const record of creditBlacklist) {
-    if (record.passengerId === passengerId) {
-      if (record.status === 'effective') {
-        return record
-      }
-      if (now.getTime() > new Date(record.effectiveTo).getTime()) {
-        record.status = 'expired'
-        continue
-      }
-    }
-  }
-  return null
 }
 
 router.get('/trains/search', async (req: Request, res: Response): Promise<void> => {
@@ -296,7 +264,7 @@ router.post('/refund/:id', async (req: Request, res: Response): Promise<void> =>
     return
   }
 
-  const { rate, label } = getRefundRate(ticket.departureDate)
+  const { rate, label } = getRefundRate(ticket.departureDate, ticket.departureTime)
   const fee = Math.round(ticket.price * rate * 100) / 100
   const refundAmount = Math.round((ticket.price - fee) * 100) / 100
 

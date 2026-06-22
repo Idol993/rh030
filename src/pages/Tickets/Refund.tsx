@@ -113,9 +113,10 @@ const mockTickets: RefundTicket[] = [
   },
 ];
 
-const getRefundRule = (departureDate: string) => {
+const getRefundRule = (departureDate: string, departureTime?: string) => {
   const now = new Date();
-  const departure = new Date(departureDate);
+  const timeStr = departureTime || '00:00';
+  const departure = new Date(`${departureDate}T${timeStr}:00`);
   const diffHours = (departure.getTime() - now.getTime()) / (1000 * 60 * 60);
   if (diffHours >= 360) return { rate: 0, label: '免费退票', range: '开车前15天（不含）以上' };
   if (diffHours >= 48) return { rate: 0.05, label: '5% 手续费', range: '开车前48小时以上~15天以内' };
@@ -202,7 +203,7 @@ export default function Refund() {
         alert(result.error || '退票失败');
       }
     } catch {
-      const rule = getRefundRule(selectedTicket.date);
+      const rule = getRefundRule(selectedTicket.date, selectedTicket.departure);
       const fee = Math.round(selectedTicket.price * rule.rate * 100) / 100;
       const refundAmount = Math.round((selectedTicket.price - fee) * 100) / 100;
       setTickets((prev) =>
@@ -325,7 +326,7 @@ export default function Refund() {
     }
   }, [selectedTicket, changeDate, changeTrain, changeSeatType]);
 
-  const refundRule = selectedTicket ? getRefundRule(selectedTicket.date) : null;
+  const refundRule = selectedTicket ? getRefundRule(selectedTicket.date, selectedTicket.departure) : null;
   const refundFee = selectedTicket && refundRule ? Math.round(selectedTicket.price * refundRule.rate * 100) / 100 : 0;
   const refundAmount = selectedTicket ? Math.round((selectedTicket.price - refundFee) * 100) / 100 : 0;
 

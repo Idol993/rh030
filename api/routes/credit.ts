@@ -1,4 +1,6 @@
 import { Router, type Request, type Response } from 'express'
+import { blacklist, generateBlacklistId, checkCreditRestriction } from '../data/blacklist.js'
+import type { CreditBlacklist } from '../data/blacklist.js'
 
 const router = Router()
 
@@ -24,18 +26,6 @@ interface UserCredit {
   lastActive: string
 }
 
-interface CreditBlacklist {
-  id: string
-  passengerId: string
-  passengerName: string
-  type: '逃票' | '冒用' | '霸座' | '恶意退票'
-  description: string
-  status: 'effective' | 'appealed' | 'expired' | 'reversed'
-  effectiveFrom: string
-  effectiveTo: string
-  createdAt: string
-}
-
 let userCredits: UserCredit[] = [
   { userId: 'U001', userName: '张三', phone: '13800000001', level: '金卡', score: 850, totalOrders: 58, cancelRate: 2.1, lastActive: '2026-06-22T10:30:00Z' },
   { userId: 'U002', userName: '李四', phone: '13800000002', level: '钻石', score: 960, totalOrders: 186, cancelRate: 0.8, lastActive: '2026-06-22T09:15:00Z' },
@@ -54,17 +44,8 @@ let creditRecords: CreditRecord[] = [
   { id: 'CR007', userId: 'U005', userName: '孙七', type: '购票', change: 10, balance: 820, description: 'G12次列车购票，获得信用积分', createdAt: '2026-06-22T08:00:00Z' },
 ]
 
-let blacklist: CreditBlacklist[] = [
-  { id: 'BL001', passengerId: '510101199808088888', passengerName: '周九', type: '冒用', description: '冒用他人证件乘车', status: 'effective', effectiveFrom: '2026-06-19', effectiveTo: '2026-09-19', createdAt: '2026-06-19T08:50:00Z' },
-  { id: 'BL002', passengerId: '110101199001011234', passengerName: '张伟', type: '恶意退票', description: '当月累计退票8次', status: 'appealed', effectiveFrom: '2026-06-20', effectiveTo: '2026-07-20', createdAt: '2026-06-20T10:00:00Z' },
-]
-
 function generateCreditId(): string {
   return 'CR' + Date.now().toString().slice(-6) + Math.floor(Math.random() * 1000).toString().padStart(3, '0')
-}
-
-function generateBlacklistId(): string {
-  return 'BL' + Date.now().toString().slice(-6) + Math.floor(Math.random() * 1000).toString().padStart(3, '0')
 }
 
 router.get('/users', async (req: Request, res: Response): Promise<void> => {
@@ -350,15 +331,8 @@ router.put('/blacklist/:id/reject-appeal', async (req: Request, res: Response): 
 
 router.get('/blacklist/check/:passengerId', async (req: Request, res: Response): Promise<void> => {
   const { passengerId } = req.params
-  const now = new Date()
 
-  for (const record of blacklist) {
-    if (record.passengerId === passengerId) {
-      if (record.status === 'effective' && now.getTime() > new Date(record.effectiveTo).getTime()) {
-        record.status = 'expired'
-      }
-    }
-  }
+  checkCreditRestriction(passengerId)
 
   const activeRecords = blacklist.filter(
     (r) => r.passengerId === passengerId && r.status === 'effective',
